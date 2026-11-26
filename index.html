@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مجلة ACTIV التفاعلية</title>
+  <!-- استدعاء مكتبة StPageFlip -->
+  <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at center, #1e3a5f 0%, #0d1b2a 100%);
+      color: #ffffff;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .header-bar {
+      position: fixed;
+      top: 15px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      padding: 8px 24px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 16px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      z-index: 10;
+    }
+
+    .book-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 95vw;
+      height: 80vh;
+      transition: transform 0.3s ease;
+    }
+
+    #flipbook {
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .page {
+      background-color: #ffffff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain; /* يحافظ على أبعاد الصورة سواء كانت طولية أو عرضية */
+      background-color: #ffffff;
+    }
+
+    /* شريط التحكم السفلي */
+    .controls {
+      position: fixed;
+      bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: rgba(13, 27, 42, 0.85);
+      backdrop-filter: blur(10px);
+      padding: 10px 25px;
+      border-radius: 50px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      z-index: 10;
+    }
+
+    .controls button {
+      background: #f59e0b;
+      color: #0d1b2a;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .controls button:hover {
+      background: #fbbf24;
+      transform: translateY(-2px);
+    }
+
+    .controls button:active {
+      transform: translateY(0);
+    }
+
+    .page-info {
+      font-size: 15px;
+      min-width: 110px;
+      text-align: center;
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-bar">مجلة ACTIV - تصفح بالماوس أو الأزرار</div>
+
+  <div class="book-wrapper" id="bookWrapper">
+    <div id="flipbook"></div>
+  </div>
+
+  <div class="controls">
+    <button id="prevBtn">السابق ❯</button>
+    <span class="page-info" id="pageIndicator">صفحة 1 من 1</span>
+    <button id="nextBtn">❮ التالي</button>
+    <button id="zoomBtn">🔍 تكبير</button>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. إعدادات المجلة (عدّل القائمة بأسماء صورك)
+    // ==========================================
+const pageImages = [
+      "pages/1.jpg",
+      "pages/2.jpg",
+      "pages/3.jpg",
+      "pages/4.jpg",
+      "pages/5.jpg",
+      "pages/6.jpg",
+      "pages/7.jpg",
+      "pages/8.jpg",
+      "pages/9.jpg",
+      "pages/10.jpg"
+    ];
+
+    // ملاحظة: في مكتبة التقليب، للبدء من اليمين لليسار (RTL) نعكس ترتيب المصفوفة
+    const rtlPages = [...pageImages].reverse();
+    const totalPages = rtlPages.length;
+
+    const flipbookEl = document.getElementById("flipbook");
+
+    // توليد عناصر الصفحات تلقائيًا
+    rtlPages.forEach((src, index) => {
+      const pageDiv = document.createElement("div");
+      pageDiv.className = "page";
+      // جعل الغلاف الأمامي والخلفي بغلاف مقوى (Hard Cover)
+      if (index === 0 || index === totalPages - 1) {
+        pageDiv.setAttribute("data-density", "hard");
+      }
+
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = `صفحة المجلة`;
+      pageDiv.appendChild(img);
+      flipbookEl.appendChild(pageDiv);
+    });
+
+    // ==========================================
+    // 2. تهيئة محرك تقليب الصفحات
+    // ==========================================
+    const pageFlip = new St.PageFlip(flipbookEl, {
+      width: 550,              // عرض الصفحة الواحدة
+      height: 750,             // ارتفاع الصفحة الواحدة
+      size: "stretch",
+      minWidth: 300,
+      maxWidth: 900,
+      minHeight: 400,
+      maxHeight: 1100,
+      maxShadowOpacity: 0.5,   // قوة ظل طيّة الورق
+      showCover: true,         // إظهار الغلاف منفردًا في البداية والنهاية
+      mobileScrollSupport: false,
+      startPage: totalPages - 1 // البدء من أول صفحة عربية (أقصى اليمين)
+    });
+
+    pageFlip.loadFromHTML(document.querySelectorAll(".page"));
+
+    // ==========================================
+    // 3. التحكم بالأزرار وتحديث العداد
+    // ==========================================
+    const pageIndicator = document.getElementById("pageIndicator");
+    const nextBtn = document.getElementById("nextBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const zoomBtn = document.getElementById("zoomBtn");
+    const bookWrapper = document.getElementById("bookWrapper");
+
+    function updatePageCounter() {
+      const currentIndex = pageFlip.getCurrentPageIndex();
+      // تحويل الفهرس المعكوس إلى رقم الصفحة العربي الحقيقي
+      const arabicPageNumber = totalPages - currentIndex;
+      pageIndicator.textContent = `صفحة ${arabicPageNumber} من ${totalPages}`;
+    }
+
+    pageFlip.on("flip", () => {
+      updatePageCounter();
+    });
+
+    // في وضع RTL: "التالي" يقلب لليسار (flipPrev في المصفوفة المعكوسة)
+    nextBtn.addEventListener("click", () => {
+      pageFlip.flipPrev();
+    });
+
+    // "السابق" يعود لليمين (flipNext في المصفوفة المعكوسة)
+    prevBtn.addEventListener("click", () => {
+      pageFlip.flipNext();
+    });
+
+    // دعم الأسهم من لوحة المفاتيح
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") pageFlip.flipPrev();
+      if (e.key === "ArrowRight") pageFlip.flipNext();
+    });
+
+    // زر التكبير والتصغير
+    let isZoomed = false;
+    zoomBtn.addEventListener("click", () => {
+      isZoomed = !isZoomed;
+      bookWrapper.style.transform = isZoomed ? "scale(1.35)" : "scale(1)";
+      zoomBtn.textContent = isZoomed ? "🔍 تصغير" : "🔍 تكبير";
+    });
+
+    // تحديث العداد عند الفتح لأول مرة
+    setTimeout(updatePageCounter, 200);
+  </script>
+</body>
+</html>
